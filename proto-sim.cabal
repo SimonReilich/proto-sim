@@ -1,0 +1,82 @@
+cabal-version: 3.0
+name:          proto-sim
+version:       1.2.0
+synopsis:      Simulator for population protocols with snipers
+description:
+  A library, CLI tool, and C shared library for simulating population protocols
+  with optional adversarial snipers and analyzing strong robustness.
+license:       MIT
+license-file:  LICENSE
+author:        Simon Reilich
+maintainer:    Simon Reilich
+build-type:    Simple
+
+common warnings
+  ghc-options: -Wall -Wcompat -Wincomplete-record-updates -Wincomplete-uni-patterns
+
+library
+  import:             warnings
+  hs-source-dirs:     src
+  default-language:   GHC2021
+  exposed-modules:
+    ProtoSim
+    ProtoSim.Protocol
+    ProtoSim.Protocols.Combined
+    ProtoSim.Protocols.Cut
+    ProtoSim.Protocols.Majority
+    ProtoSim.Protocols.Modulo
+    ProtoSim.Protocols.Pebbles
+    ProtoSim.Protocols.Tuple
+    ProtoSim.Simulator
+    ProtoSim.Sniper
+    ProtoSim.Stats
+    ProtoSim.Util
+  build-depends:
+    , base >= 4.17 && < 5
+    , containers >= 0.6
+    , parallel >= 3.2
+    , random >= 1.3
+    , vector >= 0.13
+
+executable proto-sim
+  import:             warnings
+  hs-source-dirs:     app
+  main-is:            Main.hs
+  other-modules:      Render
+  default-language:   GHC2021
+  ghc-options:        -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+    , base >= 4.17 && < 5
+    , docopt >= 0.7
+    , proto-sim
+    , random >= 1.3
+    , safe-coloured-text >= 0.2
+    , text >= 2.0
+    , vector >= 0.13
+
+foreign-library protosim
+  import:             warnings
+  type:               native-shared
+  hs-source-dirs:     ffi
+  other-modules:      ProtoSim.FFI
+  default-language:   GHC2021
+  build-depends:
+    , base >= 4.17 && < 5
+    , proto-sim
+    , random >= 1.3
+
+test-suite proto-sim-test
+  import:             warnings
+  type:               exitcode-stdio-1.0
+  hs-source-dirs:     test
+  main-is:            Spec.hs
+  default-language:   GHC2021
+  ghc-options:        -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+    , base >= 4.17 && < 5
+    , containers >= 0.6
+    , hspec >= 2.10
+    , proto-sim
+    , QuickCheck >= 2.14
+    , random >= 1.3
+    , vector >= 0.13
